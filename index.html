@@ -4,71 +4,539 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Opcia — La mesa de opciones en tu WhatsApp</title>
-<meta name="description" content="Opcia es un asistente con inteligencia artificial para mesas de opciones y operadores: cotizaciones, puntas, posiciones, margen, alertas y resúmenes del mercado por WhatsApp.">
+<meta name="description" content="Opcia es un asistente con inteligencia artificial para mesas de opciones y operadores: mercado, puntas, posiciones y análisis, al instante y en WhatsApp.">
+<meta property="og:title" content="Opcia — La mesa de opciones en tu WhatsApp">
+<meta property="og:description" content="Mercado, puntas, posiciones y análisis con IA, al instante, en el chat que ya usás.">
+<meta property="og:image" content="https://opcia.lat/apple-touch-icon.png">
+<meta name="theme-color" content="#050C19">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<style>
+/* ---------- background ---------- */
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.aurora span{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:float 22s ease-in-out infinite alternate}
+.aurora span:nth-child(1){width:620px;height:620px;background:#0E6B52;top:-180px;left:-120px}
+.aurora span:nth-child(2){width:520px;height:520px;background:#123E7A;top:10%;right:-160px;animation-duration:28s}
+.aurora span:nth-child(3){width:460px;height:460px;background:#0B5A6E;bottom:-200px;left:30%;animation-duration:32s;opacity:.35}
+@keyframes float{0%{transform:translate(0,0) scale(1)}50%{transform:translate(80px,60px) scale(1.12)}100%{transform:translate(-40px,120px) scale(.95)}}
+.grid-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 20%,#000 30%,transparent 80%)}
+
+/* ---------- hero ---------- */
+.nav-links a.btn-primary{color:#04261A}
+.hero{padding:72px 0 40px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:13px;font-weight:600;color:#C9D6E8}
+.pill b{background:rgba(20,184,122,.15);color:var(--green2);padding:3px 10px;border-radius:999px;font-weight:700}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green2);box-shadow:0 0 0 0 rgba(46,230,160,.6);animation:ping 1.8s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(46,230,160,.6)}100%{box-shadow:0 0 0 12px rgba(46,230,160,0)}}
+h1.title{font-size:clamp(42px,6.2vw,76px);line-height:1.02;letter-spacing:-.045em;font-weight:800;margin:22px 0 22px}
+.grad{background:linear-gradient(100deg,#2EE6A0 0%,#38BDF8 50%,#2EE6A0 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.lead{font-size:clamp(17px,1.6vw,20px);color:#B4C2D6;max-width:540px}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;margin:34px 0 30px}
+.chips{display:flex;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:600}
+.chips span{display:flex;align-items:center;gap:8px}
+.chips svg{color:var(--green2)}
+
+/* phone */
+.stage{position:relative;height:620px;perspective:1400px}
+.phone{position:absolute;left:50%;top:50%;width:310px;height:610px;margin:-305px 0 0 -155px;border-radius:46px;background:linear-gradient(160deg,#1B2B47,#0A1426);padding:12px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 50px 100px -30px rgba(0,0,0,.8),0 0 120px -20px rgba(20,184,122,.35);transform-style:preserve-3d;transition:transform .2s ease-out}
+.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#0B141A;display:flex;flex-direction:column;position:relative}
+.notch{position:absolute;top:8px;left:50%;width:96px;height:26px;margin-left:-48px;background:#000;border-radius:20px;z-index:3}
+.wa-head{display:flex;align-items:center;gap:10px;padding:44px 14px 12px;background:#1F2C34}
+.wa-head img{width:36px;height:36px;border-radius:50%}
+.wa-head b{display:block;font-size:15px;color:#E9EDEF}
+.wa-head small{font-size:12px;color:#8696A0}
+.wa-body{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;justify-content:flex-end;
+  background:#0B141A radial-gradient(circle at 20% 20%,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/18px 18px}
+.msg{max-width:84%;padding:8px 11px 6px;border-radius:10px;font-size:13.5px;line-height:1.45;color:#E9EDEF;opacity:0;transform:translateY(10px) scale(.98);animation:pop .35s forwards}
+.msg.out{align-self:flex-end;background:#005C4B;border-top-right-radius:2px}
+.msg.in{align-self:flex-start;background:#202C33;border-top-left-radius:2px}
+.msg .t{display:block;text-align:right;font-size:10.5px;color:rgba(233,237,239,.55);margin-top:2px}
+.msg .mono{font-family:var(--mono);font-size:12.5px}
+.msg .up{color:#4ADE80}.msg .dn{color:#F87171}
+.msg svg{display:block;margin:6px 0 2px}
+@keyframes pop{to{opacity:1;transform:none}}
+.typing{align-self:flex-start;background:#202C33;padding:11px 14px;border-radius:10px;display:flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#8696A0;animation:dot 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.wa-input{display:flex;gap:8px;padding:8px 10px 14px;background:#0B141A}
+.wa-input div{flex:1;background:#202C33;border-radius:20px;padding:9px 14px;font-size:13px;color:#8696A0}
+.wa-input span{width:38px;height:38px;border-radius:50%;background:#00A884;display:grid;place-items:center}
+
+/* floating cards */
+.float{position:absolute;z-index:4;background:rgba(13,27,52,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.7);animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.f1{left:-64px;top:150px;width:210px}
+.f2{right:-56px;top:300px;width:200px;animation-delay:-2s}
+.f3{left:-50px;bottom:40px;width:220px;animation-delay:-4s}
+.float .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.float .v{font-family:var(--mono);font-size:20px;font-weight:600;margin-top:2px}
+.float .chg{font-family:var(--mono);font-size:12px;color:#4ADE80}
+.spark path.ln{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 2.4s ease forwards .4s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.bell{display:flex;gap:12px;align-items:center}
+.bell .ic{width:38px;height:38px;border-radius:12px;background:rgba(20,184,122,.18);display:grid;place-items:center;color:var(--green2);animation:ring 3s ease-in-out infinite}
+@keyframes ring{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(14deg)}88%{transform:rotate(-12deg)}92%{transform:rotate(8deg)}}
+.bell b{font-size:14px;display:block}.bell small{color:var(--muted);font-size:12px}
+.book{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-family:var(--mono);font-size:12px;margin-top:8px}
+.book .b{color:#4ADE80;position:relative}.book .a{color:#F87171;text-align:right}
+.book .bar{height:4px;border-radius:2px;margin-top:2px;transform-origin:left;animation:bar 2.5s ease-in-out infinite alternate}
+.book .a .bar{transform-origin:right}
+@keyframes bar{from{transform:scaleX(.45)}to{transform:scaleX(1)}}
+
+/* ---------- ticker ---------- */
+.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.02);overflow:hidden;position:relative;margin-top:30px}
+.ticker::before,.ticker::after{content:"";position:absolute;top:0;bottom:0;width:120px;z-index:2}
+.ticker::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.ticker::after{right:0;background:linear-gradient(-90deg,var(--bg),transparent)}
+.track{display:flex;gap:48px;padding:16px 0;width:max-content;animation:marquee 40s linear infinite;font-family:var(--mono);font-size:14px;white-space:nowrap}
+.track span b{color:#fff;margin-right:8px}.track .u{color:#4ADE80}.track .d{color:#F87171}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.ticker-note{font-size:12px;color:#5D6F89;text-align:right;margin-top:8px}
+
+/* ---------- sections ---------- */
+section.block{padding:110px 0}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--green2)}
+h2.h{font-size:clamp(32px,4.4vw,54px);letter-spacing:-.035em;line-height:1.08;font-weight:800;margin:14px 0 16px;max-width:760px}
+.sub{color:var(--muted);font-size:18px;max-width:620px}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:56px}
+.card{position:relative;grid-column:span 2;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:var(--radius);padding:28px;overflow:hidden;transition:border-color .3s,transform .3s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(46,230,160,.12),transparent 40%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover{border-color:rgba(46,230,160,.3);transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.card.wide{grid-column:span 3}
+.card h3{font-size:20px;letter-spacing:-.02em;margin-bottom:8px}
+.card p{color:var(--muted);font-size:15px}
+.viz{height:130px;margin-bottom:22px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.viz svg{width:100%;height:100%}
+.candle{transform-origin:center bottom;animation:grow 1.8s ease-in-out infinite alternate}
+@keyframes grow{from{transform:scaleY(.7)}to{transform:scaleY(1.05)}}
+.gauge-arc{stroke-dasharray:283;stroke-dashoffset:283;transition:stroke-dashoffset 2s cubic-bezier(.2,.8,.2,1)}
+.in-view .gauge-arc{stroke-dashoffset:90}
+.newsline{height:10px;border-radius:5px;background:rgba(255,255,255,.08);margin:8px 18px;position:relative;overflow:hidden}
+.newsline::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(46,230,160,.35),transparent);transform:translateX(-100%);animation:scan 2.6s infinite}
+.newsline:nth-child(2)::after{animation-delay:.3s}.newsline:nth-child(3)::after{animation-delay:.6s}.newsline:nth-child(4)::after{animation-delay:.9s}
+@keyframes scan{to{transform:translateX(100%)}}
+.ticket{font-family:var(--mono);font-size:11.5px;width:86%;display:grid;grid-template-columns:auto 1fr;gap:2px 16px;color:#C9D6E8}
+.ticket span:nth-child(odd){color:var(--muted)}
+.ticket .ok{grid-column:1/-1;margin-top:6px;padding:5px;border-radius:8px;text-align:center;background:rgba(20,184,122,.15);color:var(--green2);font-weight:600}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:60px;position:relative}
+.steps::before{content:"";position:absolute;top:34px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,transparent,var(--green),var(--cyan),transparent);opacity:.5}
+.step{text-align:center;padding:0 12px;position:relative}
+.step .n{width:68px;height:68px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:22px;font-weight:600;color:var(--green2);background:var(--bg2);border:1px solid rgba(46,230,160,.35);box-shadow:0 0 40px -6px rgba(20,184,122,.5)}
+.step h3{font-size:20px;margin-bottom:8px}
+.step p{color:var(--muted)}
+
+/* payoff */
+.payoff{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.panel{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.panel-head b{font-size:15px}
+.tag{font-family:var(--mono);font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(56,189,248,.12);color:var(--cyan)}
+#chart{width:100%;height:auto;display:block}
+.pl-line{stroke-dasharray:1200;stroke-dashoffset:1200}
+.in-view .pl-line{animation:draw 2.2s ease forwards}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.readout div{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.readout small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.readout span{font-family:var(--mono);font-size:17px;font-weight:600}
+input[type=range]{width:100%;margin-top:18px;accent-color:var(--green2)}
+.range-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.list{list-style:none;margin-top:26px;display:grid;gap:14px}
+.list li{display:flex;gap:12px;color:#C3CEDF}
+.list li svg{flex:none;margin-top:3px;color:var(--green2)}
+.note{font-size:12.5px;color:#5D6F89;margin-top:14px}
+
+/* trust */
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:50px}
+.trust div{padding:24px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.trust svg{color:var(--green2);margin-bottom:14px}
+.trust b{display:block;margin-bottom:6px}
+.trust p{color:var(--muted);font-size:14.5px}
+
+/* faq */
+.faq{max-width:820px;margin:50px auto 0}
+details{border-bottom:1px solid var(--line);padding:22px 0}
+summary{cursor:pointer;list-style:none;font-weight:700;font-size:18px;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;line-height:1;color:var(--green2);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--muted);margin-top:12px;max-width:700px}
+
+/* cta */
+.cta{position:relative;border-radius:32px;padding:80px 40px;text-align:center;overflow:hidden;border:1px solid rgba(46,230,160,.25);
+  background:radial-gradient(600px 300px at 50% 0%,rgba(20,184,122,.35),transparent 70%),linear-gradient(180deg,#0B1F3A,#071428)}
+.cta h2{font-size:clamp(32px,4.6vw,56px);letter-spacing:-.035em;line-height:1.05;margin-bottom:16px}
+.cta p{color:#B4C2D6;font-size:18px;margin-bottom:34px}
+.cta .ring{position:absolute;border:1px solid rgba(46,230,160,.15);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);animation:pulse 6s ease-out infinite}
+@keyframes pulse{from{width:200px;height:200px;opacity:1}to{width:1100px;height:1100px;opacity:0}}
+.cta .ring:nth-child(2){animation-delay:2s}.cta .ring:nth-child(3){animation-delay:4s}
+.cta > *:not(.ring){position:relative}
+
+footer.big{padding:56px 0 40px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+.foot h4{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.foot a{display:block;color:#C3CEDF;margin:6px 0}
+.foot a.brand{display:flex;color:#fff}
+.legal-line{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:#5D6F89;line-height:1.7}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in-view{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+
+@media (max-width:980px){
+  .hero-grid,.payoff{grid-template-columns:1fr}
+  .stage{height:600px}
+  .bento{grid-template-columns:1fr 1fr}
+  .card,.card.wide{grid-column:span 1}
+  .trust{grid-template-columns:1fr 1fr}
+  .foot{grid-template-columns:1fr}
+}
+@media (max-width:1180px) and (min-width:981px){.f1{left:-20px}.f2{right:-10px}.f3{left:-10px}}
+@media (max-width:620px){
+  .bento,.trust,.steps{grid-template-columns:1fr}
+  .steps::before{display:none}
+  .f1{display:none}
+  .f2{right:-6px}
+  .f3{display:none}
+  section.block{padding:80px 0}
+  .readout{grid-template-columns:1fr 1fr 1fr;gap:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  .pl-line,.spark path.ln{stroke-dashoffset:0}
+}
+</style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <nav class="nav">
-      <a class="brand" href="/"><img src="logo.png" alt="Opcia">Opcia</a>
-      <div>
-        <a class="link" href="#que-hace">Qué hace</a>
-        <a class="link" href="#contacto">Contacto</a>
-        <a class="link" href="privacidad.html">Privacidad</a>
-      </div>
+<div class="aurora"><span></span><span></span><span></span></div>
+<div class="grid-bg"></div>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="/"><img src="logo.png" alt="">Opcia</a>
+    <nav class="nav-links">
+      <a href="#producto">Producto</a>
+      <a href="#como">Cómo funciona</a>
+      <a href="#estrategias">Estrategias</a>
+      <a href="#faq">Preguntas</a>
+      <a class="btn btn-primary btn-sm" href="mailto:hola@opcia.lat?subject=Quiero%20probar%20Opcia">Pedí acceso</a>
     </nav>
-    <div class="hero">
-      <div>
-        <h1>La mesa de opciones en tu WhatsApp</h1>
-        <p>Opcia es un asistente con inteligencia artificial para mesas de opciones y operadores. Mercado, puntas, posiciones y análisis, al instante y en el chat que ya usás.</p>
-        <a class="cta" href="mailto:hola@opcia.lat">Escribinos</a>
-      </div>
-      <div class="chat" aria-hidden="true">
-        <div class="msg me">buen día, cómo está GGAL?</div>
-        <div class="msg bot"><b>GGAL</b> 6.150 (+1,8%)<br>Puntas: 6.145 / 6.155<br>Volumen por encima del promedio.</div>
-        <div class="msg me">mi posición y margen</div>
-        <div class="msg bot"><b>Tu cartera:</b> 3 posiciones abiertas.<br>Margen disponible actualizado.</div>
-        <div style="color:#7F92AE;font-size:12px;margin-top:10px">Conversación de ejemplo, con datos ilustrativos.</div>
-      </div>
-    </div>
   </div>
 </header>
 
-<section id="que-hace">
-  <div class="wrap">
-    <h2>Qué hace Opcia</h2>
-    <p class="lead">Hablás como hablás en la mesa: Opcia entiende la jerga y te responde por WhatsApp.</p>
-    <div class="grid">
-      <div class="card"><h3><span class="dot"></span>Cotizaciones y puntas</h3><p>Precios, puntas y volumen de acciones y opciones en el momento.</p></div>
-      <div class="card"><h3><span class="dot"></span>Posición y margen</h3><p>Tu posición y tu margen disponible, consultados desde el chat.</p></div>
-      <div class="card"><h3><span class="dot"></span>Alertas de precio</h3><p>Avisos cuando un activo llega al nivel que definiste.</p></div>
-      <div class="card"><h3><span class="dot"></span>Resúmenes del mercado</h3><p>El cierre del día y lo que se movió, en pocas líneas.</p></div>
-      <div class="card"><h3><span class="dot"></span>Noticias en tiempo real</h3><p>Seguimiento de las noticias que mueven tus activos.</p></div>
-      <div class="card"><h3><span class="dot"></span>Carga de órdenes</h3><p>Te ayuda a armar las órdenes para cargarlas en tu broker.</p></div>
+<main>
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="pill reveal"><span class="live-dot"></span><b>Nuevo</b> Asistente con IA para mesas de opciones</div>
+      <h1 class="title reveal d1">La mesa de opciones,<br><span class="grad">en tu WhatsApp.</span></h1>
+      <p class="lead reveal d2">Opcia te responde como un operador más de la mesa: precios, puntas, posiciones, alertas y análisis, al instante y en el chat que ya usás todo el día.</p>
+      <div class="cta-row reveal d3">
+        <a class="btn btn-primary" href="mailto:hola@opcia.lat?subject=Quiero%20probar%20Opcia">Pedí acceso anticipado
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="#producto">Ver qué hace</a>
+      </div>
+      <div class="chips reveal d3">
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Sin instalar nada</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Entiende la jerga de la mesa</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>WhatsApp Business oficial</span>
+      </div>
     </div>
-    <p class="note">Opcia es una herramienta de información. No brinda recomendaciones de inversión.</p>
+
+    <div class="stage reveal d2" id="stage">
+      <div class="float f1">
+        <div class="k">GGAL · ilustrativo</div>
+        <div style="display:flex;align-items:baseline;gap:10px"><div class="v">6.150</div><div class="chg">+1,8%</div></div>
+        <svg class="spark" width="178" height="48" viewBox="0 0 178 48"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2EE6A0" stop-opacity=".35"/><stop offset="1" stop-color="#2EE6A0" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0 40 L14 36 L28 38 L42 30 L56 33 L70 24 L84 27 L98 18 L112 22 L126 14 L140 17 L154 8 L178 6 L178 48 L0 48Z" fill="url(#sg)"/>
+          <path class="ln" d="M0 40 L14 36 L28 38 L42 30 L56 33 L70 24 L84 27 L98 18 L112 22 L126 14 L140 17 L154 8 L178 6" fill="none" stroke="#2EE6A0" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="float f2">
+        <div class="bell"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+          <div><b>Alerta activada</b><small>YPF tocó tu nivel</small></div></div>
+      </div>
+      <div class="float f3">
+        <div class="k">Puntas · base GFGC</div>
+        <div class="book">
+          <div class="b">312,5<div class="bar" style="background:#4ADE80"></div></div><div class="a">314,0<div class="bar" style="background:#F87171;animation-delay:-1s"></div></div>
+          <div class="b">312,0<div class="bar" style="background:#4ADE80;animation-delay:-.6s"></div></div><div class="a">315,5<div class="bar" style="background:#F87171;animation-delay:-1.6s"></div></div>
+        </div>
+      </div>
+
+      <div class="phone" id="phone">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="wa-head"><img src="logo.png" alt=""><div><b>Opcia</b><small id="status">en línea</small></div></div>
+          <div class="wa-body" id="chat"></div>
+          <div class="wa-input"><div>Mensaje</div><span><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12Z"/></svg></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="track" id="track"></div>
+  </div>
+  <div class="wrap ticker-note">Cotizaciones de ejemplo, con fines ilustrativos.</div>
+</section>
+
+<!-- PRODUCT -->
+<section class="block" id="producto">
+  <div class="wrap">
+    <div class="eyebrow reveal">Producto</div>
+    <h2 class="h reveal d1">Todo lo que la mesa pregunta, respondido en segundos.</h2>
+    <p class="sub reveal d2">Escribís como hablás en la mesa. Opcia entiende bases, vencimientos y tickers, busca el dato y te contesta en el mismo chat.</p>
+
+    <div class="bento">
+      <div class="card wide reveal">
+        <div class="viz">
+          <svg viewBox="0 0 400 130" preserveAspectRatio="none">
+            <g stroke="rgba(255,255,255,.06)"><line x1="0" y1="32" x2="400" y2="32"/><line x1="0" y1="65" x2="400" y2="65"/><line x1="0" y1="98" x2="400" y2="98"/></g>
+            <g id="candles"></g>
+          </svg>
+        </div>
+        <h3>Cotizaciones y puntas</h3>
+        <p>Precio, variación, puntas compradora y vendedora y volumen de acciones y opciones, en el momento.</p>
+      </div>
+      <div class="card wide reveal d1">
+        <div class="viz">
+          <svg viewBox="0 0 200 130">
+            <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#14B87A"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs>
+            <path d="M55 105 A60 60 0 1 1 145 105" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12" stroke-linecap="round"/>
+            <path class="gauge-arc" d="M55 105 A60 60 0 1 1 145 105" fill="none" stroke="url(#gg)" stroke-width="12" stroke-linecap="round"/>
+            <text x="100" y="78" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="20" font-weight="600">68%</text>
+            <text x="100" y="96" text-anchor="middle" fill="#8EA0BA" font-family="Manrope" font-size="10" font-weight="700">MARGEN LIBRE</text>
+          </svg>
+        </div>
+        <h3>Posición y margen</h3>
+        <p>Tu cartera, tus posiciones abiertas y el margen disponible, consultados con un mensaje.</p>
+      </div>
+      <div class="card reveal">
+        <div class="viz">
+          <svg viewBox="0 0 200 130" fill="none">
+            <circle cx="100" cy="62" r="30" stroke="rgba(46,230,160,.25)" stroke-width="2"><animate attributeName="r" values="26;48" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2.4s" repeatCount="indefinite"/></circle>
+            <circle cx="100" cy="62" r="26" fill="rgba(20,184,122,.18)"/>
+            <g transform="translate(88 50)" stroke="#2EE6A0" stroke-width="2.2"><path d="M3 8a9 9 0 0 1 18 0c0 9 4 12 4 12H-1s4-3 4-12"/><path d="M9.5 24a3 3 0 0 0 5 0"/></g>
+          </svg>
+        </div>
+        <h3>Alertas de precio</h3>
+        <p>Te avisa cuando un activo llega al nivel que definiste.</p>
+      </div>
+      <div class="card reveal d1">
+        <div class="viz" style="flex-direction:column;align-items:stretch">
+          <div class="newsline" style="width:70%"></div><div class="newsline"></div><div class="newsline" style="width:55%"></div><div class="newsline" style="width:80%"></div>
+        </div>
+        <h3>Noticias en tiempo real</h3>
+        <p>Seguimiento de las noticias que mueven tus activos.</p>
+      </div>
+      <div class="card reveal d2">
+        <div class="viz">
+          <div class="ticket"><span>Lado</span><span>Compra</span><span>Especie</span><span>GFGC…</span><span>Cantidad</span><span>10</span><span>Precio</span><span>Límite</span><div class="ok">Lista para cargar en tu broker</div></div>
+        </div>
+        <h3>Carga de órdenes</h3>
+        <p>Te ayuda a armar la orden para que la cargues en tu broker.</p>
+      </div>
+    </div>
   </div>
 </section>
 
-<section id="contacto" class="alt">
+<!-- HOW -->
+<section class="block" id="como" style="padding-top:40px">
   <div class="wrap">
-    <h2>Contacto</h2>
-    <p class="lead">¿Tenés una mesa de opciones o operás por tu cuenta y querés probar Opcia? Escribinos.</p>
-    <div class="contact">
-      <div><strong>Email</strong><a href="mailto:hola@opcia.lat">hola@opcia.lat</a></div>
-      <div><strong>Ubicación</strong>Ciudad Autónoma de Buenos Aires, Argentina</div>
+    <div style="text-align:center">
+      <div class="eyebrow reveal">Cómo funciona</div>
+      <h2 class="h reveal d1" style="margin-left:auto;margin-right:auto">De la pregunta al dato, en tres pasos.</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="n">01</div><h3>Escribís</h3><p>"cómo está GGAL", "mi posición", "avisame si YPF pasa tal nivel". Con tus palabras.</p></div>
+      <div class="step reveal d1"><div class="n">02</div><h3>Opcia entiende</h3><p>La IA interpreta tickers, bases y vencimientos y busca la información que pediste.</p></div>
+      <div class="step reveal d2"><div class="n">03</div><h3>Te responde</h3><p>Recibís el dato claro y ordenado en el mismo chat de WhatsApp, sin cambiar de app.</p></div>
     </div>
   </div>
 </section>
 
-<footer>
-  <div class="wrap row">
-    <div>© 2026 Opcia · Titular: CHAMI ALAN MARCOS · CUIT 20-43815422-2<br>Sinclair 3045, piso 7 B, (1425) Ciudad Autónoma de Buenos Aires, Argentina</div>
-    <div><a href="privacidad.html">Política de privacidad</a> · <a href="terminos.html">Términos y condiciones</a></div>
+<!-- PAYOFF -->
+<section class="block" id="estrategias">
+  <div class="wrap payoff">
+    <div>
+      <div class="eyebrow reveal">Estrategias</div>
+      <h2 class="h reveal d1">Entendé tu estrategia de un vistazo.</h2>
+      <p class="sub reveal d2">Opcia te explica cómo se comporta una combinación de opciones: dónde ganás, dónde perdés y cuál es tu punto de equilibrio.</p>
+      <ul class="list reveal d3">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Bull spreads, bear spreads, cubiertas y más.</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Máxima ganancia, máxima pérdida y break-even.</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>Explicado en lenguaje simple, sin planillas.</li>
+      </ul>
+    </div>
+    <div class="panel reveal d2">
+      <div class="panel-head"><b>Bull call spread · ejemplo</b><span class="tag">Compra base 100 · Venta base 120 · Prima neta 6</span></div>
+      <svg id="chart" viewBox="0 0 560 300"></svg>
+      <input type="range" id="px" min="70" max="150" value="112" aria-label="Precio del subyacente al vencimiento">
+      <div class="range-lbl"><span>70</span><span>Precio del subyacente al vencimiento</span><span>150</span></div>
+      <div class="readout">
+        <div><small>Subyacente</small><span id="r-s">112</span></div>
+        <div><small>Resultado</small><span id="r-p">+6</span></div>
+        <div><small>Break-even</small><span>106</span></div>
+      </div>
+      <p class="note">Ejemplo ilustrativo y simplificado, por lote unitario, sin comisiones. No es una recomendación de inversión.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section class="block" style="padding-top:20px">
+  <div class="wrap">
+    <div class="eyebrow reveal">Confianza</div>
+    <h2 class="h reveal d1">Hecho para trabajar en serio.</h2>
+    <div class="trust">
+      <div class="reveal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg><b>Tus datos, cuidados</b><p>Usamos tus datos solo para darte el servicio. Detalle en nuestra política de privacidad.</p></div>
+      <div class="reveal d1"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><b>WhatsApp oficial</b><p>Funcionamos sobre la plataforma oficial de WhatsApp Business de Meta.</p></div>
+      <div class="reveal d2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><b>Información, no consejos</b><p>Opcia informa y explica. Las decisiones de inversión son siempre tuyas.</p></div>
+      <div class="reveal d3"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg><b>Baja cuando quieras</b><p>Escribí BAJA y dejás de recibir mensajes. Así de simple.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="block" id="faq" style="padding-top:40px">
+  <div class="wrap">
+    <div style="text-align:center">
+      <div class="eyebrow reveal">Preguntas frecuentes</div>
+      <h2 class="h reveal d1" style="margin-left:auto;margin-right:auto">Lo que suelen preguntarnos.</h2>
+    </div>
+    <div class="faq reveal d2">
+      <details><summary>¿Tengo que instalar algo?</summary><p>No. Opcia funciona dentro de WhatsApp: le escribís a nuestro número como a cualquier contacto.</p></details>
+      <details><summary>¿Opcia me dice qué comprar o vender?</summary><p>No. Opcia es una herramienta de información: te da datos, te explica estrategias y te ayuda a ordenar tus operaciones, pero no brinda recomendaciones de inversión.</p></details>
+      <details><summary>¿Opera por mí en el mercado?</summary><p>No ejecuta operaciones. Te ayuda a armar la orden y vos la cargás en tu broker.</p></details>
+      <details><summary>¿Para quién es?</summary><p>Para mesas de opciones, operadores y personas que operan por su cuenta y quieren tener la información a mano en el chat que ya usan.</p></details>
+      <details><summary>¿Cómo pido acceso?</summary><p>Escribinos a <a href="mailto:hola@opcia.lat">hola@opcia.lat</a> y te contamos cómo empezar.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="block" style="padding-top:20px">
+  <div class="wrap">
+    <div class="cta reveal">
+      <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+      <h2>Sumá a Opcia a tu mesa.</h2>
+      <p>Estamos abriendo los primeros accesos. Escribinos y te contamos.</p>
+      <a class="btn btn-primary" href="mailto:hola@opcia.lat?subject=Quiero%20probar%20Opcia">Escribinos a hola@opcia.lat</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="big">
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="brand" href="/" style="margin-bottom:12px"><img src="logo.png" alt="">Opcia</a><p style="color:var(--muted);max-width:340px">La mesa de opciones en tu WhatsApp: mercado, puntas, posiciones y análisis con IA, al instante.</p></div>
+      <div><h4>Producto</h4><a href="#producto">Qué hace</a><a href="#como">Cómo funciona</a><a href="#faq">Preguntas</a></div>
+      <div><h4>Legal y contacto</h4><a href="privacidad.html">Política de privacidad</a><a href="terminos.html">Términos y condiciones</a><a href="mailto:hola@opcia.lat">hola@opcia.lat</a></div>
+    </div>
+    <div class="legal-line">© 2026 Opcia · Titular: CHAMI ALAN MARCOS · CUIT 20-43815422-2 · Sinclair 3045, piso 7 B, (1425) Ciudad Autónoma de Buenos Aires, Argentina.<br>Opcia es una herramienta de información. No brinda recomendaciones de inversión. WhatsApp es una marca de Meta Platforms, Inc.</div>
   </div>
 </footer>
+
+<script>
+(function(){
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* reveal on scroll */
+const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in-view');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal,.card,.panel').forEach(el=>io.observe(el));
+
+/* card spotlight */
+document.querySelectorAll('.card').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+
+/* phone tilt */
+const stage=document.getElementById('stage'),phone=document.getElementById('phone');
+if(!reduce && matchMedia('(pointer:fine)').matches){
+  stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;phone.style.transform=`rotateY(${x*14}deg) rotateX(${-y*10}deg)`});
+  stage.addEventListener('pointerleave',()=>phone.style.transform='');
+}
+
+/* ticker (illustrative) */
+const T=[['GGAL','6.150','+1,8%',1],['YPFD','48.320','+0,9%',1],['PAMP','4.210','-0,4%',0],['BMA','11.870','+1,2%',1],['TXAR','1.045','-0,7%',0],['ALUA','1.120','+0,3%',1],['CEPU','1.890','+2,1%',1],['TGSU2','7.430','-1,1%',0],['GFGC6500','312,5','+4,6%',1],['GFGV5800','118,0','-3,2%',0],['MERVAL','2.415.300','+1,1%',1]];
+const tr=document.getElementById('track');const row=T.map(t=>`<span><b>${t[0]}</b>${t[1]} <span class="${t[3]?'u':'d'}">${t[3]?'▲':'▼'} ${t[2]}</span></span>`).join('');tr.innerHTML=row+row;
+
+/* candles */
+const g=document.getElementById('candles');let s='',p=66;
+for(let i=0;i<26;i++){const o=p,c=Math.max(34,Math.min(96,o+(Math.random()-.5)*16));const hi=Math.min(o,c)-4-Math.random()*6,lo=Math.max(o,c)+4+Math.random()*6;const up=c<o,col=up?'#4ADE80':'#F87171',x=8+i*15;
+ s+=`<g class="candle" style="animation-delay:${-i*.17}s"><line x1="${x+4}" y1="${hi}" x2="${x+4}" y2="${lo}" stroke="${col}" stroke-width="1.4"/><rect x="${x}" y="${Math.min(o,c)}" width="8" height="${Math.max(2,Math.abs(c-o))}" rx="1.5" fill="${col}"/></g>`;p=c}
+g.innerHTML=s;
+
+/* chat loop */
+const chat=document.getElementById('chat'),status=document.getElementById('status');
+const spark='<svg width="190" height="34" viewBox="0 0 190 34"><path d="M0 28 L20 25 L40 27 L60 19 L80 22 L100 14 L120 17 L140 9 L160 12 L190 4" fill="none" stroke="#4ADE80" stroke-width="2"/></svg>';
+const script=[
+ ['out','buen día, cómo está GGAL?'],
+ ['in',`<b>GGAL</b> <span class="mono">6.150</span> <span class="up">▲ 1,8%</span>${spark}<span class="mono">Puntas 6.145 / 6.155</span><br>Volumen por encima del promedio.`],
+ ['out','y la base 6500 de feb?'],
+ ['in','<b>GFGC6500 FE</b><br><span class="mono">312,5 / 314,0</span> <span class="up">▲ 4,6%</span><br>Es la base más operada del día.'],
+ ['out','avisame si YPF pasa 49.000'],
+ ['in','Listo ✅ Te aviso cuando <b>YPFD</b> supere <span class="mono">49.000</span>.'],
+];
+const time=()=>{const d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(){
+  while(true){
+    chat.innerHTML='';
+    for(const [side,html] of script){
+      if(side==='in'){const t=document.createElement('div');t.className='typing';t.innerHTML='<i></i><i></i><i></i>';chat.appendChild(t);status.textContent='escribiendo…';await wait(reduce?0:1300);t.remove();status.textContent='en línea'}
+      const m=document.createElement('div');m.className='msg '+side;m.innerHTML=html+`<span class="t">${time()}${side==='out'?' ✓✓':''}</span>`;chat.appendChild(m);
+      while(chat.scrollHeight>chat.clientHeight && chat.children.length>1) chat.removeChild(chat.firstChild);
+      await wait(reduce?400:(side==='out'?900:2200));
+    }
+    await wait(3500);
+  }
+}
+run();
+
+/* payoff chart */
+const svg=document.getElementById('chart'),W=560,H=300,pad={l:44,r:16,t:16,b:34},xmin=70,xmax=150,ymin=-12,ymax=20;
+const X=v=>pad.l+(v-xmin)/(xmax-xmin)*(W-pad.l-pad.r),Y=v=>pad.t+(ymax-v)/(ymax-ymin)*(H-pad.t-pad.b);
+const pl=s=>Math.max(0,s-100)-Math.max(0,s-120)-6;
+let pts=[];for(let s=xmin;s<=xmax;s+=1)pts.push([X(s),Y(pl(s))]);
+const path='M'+pts.map(p=>p.join(' ')).join(' L');
+let grid='';for(let v=-10;v<=20;v+=5){grid+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,${v===0?.25:.06})"/><text x="${pad.l-8}" y="${Y(v)+4}" fill="#5D6F89" font-size="11" text-anchor="end" font-family="JetBrains Mono">${v>0?'+':''}${v}</text>`}
+for(let v=80;v<=140;v+=20)grid+=`<text x="${X(v)}" y="${H-10}" fill="#5D6F89" font-size="11" text-anchor="middle" font-family="JetBrains Mono">${v}</text>`;
+svg.innerHTML=`<defs>
+ <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2EE6A0" stop-opacity=".35"/><stop offset="1" stop-color="#2EE6A0" stop-opacity="0"/></linearGradient>
+ <linearGradient id="gn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F87171" stop-opacity=".35"/><stop offset="1" stop-color="#F87171" stop-opacity="0"/></linearGradient>
+ <clipPath id="cp"><rect x="0" y="0" width="${W}" height="${Y(0)}"/></clipPath><clipPath id="cn"><rect x="0" y="${Y(0)}" width="${W}" height="${H}"/></clipPath>
+ <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#F87171"/><stop offset=".4" stop-color="#FBBF24"/><stop offset=".55" stop-color="#2EE6A0"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs>
+ ${grid}
+ <path d="${path} L${X(xmax)} ${Y(0)} L${X(xmin)} ${Y(0)}Z" fill="url(#gp)" clip-path="url(#cp)"/>
+ <path d="${path} L${X(xmax)} ${Y(0)} L${X(xmin)} ${Y(0)}Z" fill="url(#gn)" clip-path="url(#cn)"/>
+ <path class="pl-line" d="${path}" fill="none" stroke="url(#gl)" stroke-width="3.2" stroke-linejoin="round"/>
+ <line x1="${X(106)}" x2="${X(106)}" y1="${pad.t}" y2="${H-pad.b}" stroke="rgba(251,191,36,.5)" stroke-dasharray="4 5"/>
+ <text x="${X(106)+6}" y="${pad.t+12}" fill="#FBBF24" font-size="11" font-family="JetBrains Mono">BE 106</text>
+ <text x="${X(140)}" y="${Y(14)-10}" fill="#2EE6A0" font-size="11" text-anchor="middle" font-family="JetBrains Mono">Máx +14</text>
+ <text x="${X(80)}" y="${Y(-6)+20}" fill="#F87171" font-size="11" text-anchor="middle" font-family="JetBrains Mono">Máx −6</text>
+ <g id="cur"><line id="cl" y1="${pad.t}" y2="${H-pad.b}" stroke="rgba(255,255,255,.35)"/><circle id="cc" r="7" fill="#050C19" stroke="#fff" stroke-width="2.5"/></g>`;
+const px=document.getElementById('px'),rs=document.getElementById('r-s'),rp=document.getElementById('r-p'),cl=document.getElementById('cl'),cc=document.getElementById('cc');
+function upd(){const s=+px.value,v=pl(s);cl.setAttribute('x1',X(s));cl.setAttribute('x2',X(s));cc.setAttribute('cx',X(s));cc.setAttribute('cy',Y(v));cc.setAttribute('stroke',v>=0?'#2EE6A0':'#F87171');rs.textContent=s;rp.textContent=(v>0?'+':v<0?'−':'')+Math.abs(v);rp.style.color=v>=0?'#2EE6A0':'#F87171'}
+px.addEventListener('input',upd);upd();
+/* gentle auto-sweep until user touches the slider */
+let touched=false;px.addEventListener('pointerdown',()=>touched=true);
+if(!reduce){let t=0;const sweep=()=>{if(touched)return;t+=.006;px.value=Math.round(110+30*Math.sin(t));upd();requestAnimationFrame(sweep)};
+ new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();setTimeout(sweep,2200)}}).observe(svg)}
+})();
+</script>
 </body>
 </html>
